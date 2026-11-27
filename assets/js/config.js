@@ -33,3 +33,25 @@ window.MELY_CONFIG = {
   maps: "https://maps.app.goo.gl/jeEr8PQE1xyBjdHz8",
   timezone: "America/Chicago"
 };
+
+/* ------------------------------------------------------------
+   Temporada navideña
+   Se enciende sola entre "desde" y "hasta" (hora de Katy) y se apaga
+   sola después: la web vuelve al modo normal sin tocar nada.
+   Vista previa sin publicar: abrir cualquier página con ?navidad=1
+   (se recuerda en esa pestaña; ?navidad=0 la quita).
+   ------------------------------------------------------------ */
+window.MELY_SEASON = { id: "navidad", desde: "2026-11-27", hasta: "2027-01-08" };
+(function () {
+  var S = window.MELY_SEASON, q = new URLSearchParams(location.search).get("navidad"), on = false;
+  try {
+    if (q === "1") sessionStorage.setItem("mely-navidad", "1");
+    if (q === "0") sessionStorage.removeItem("mely-navidad");
+    on = sessionStorage.getItem("mely-navidad") === "1";
+  } catch (e) { on = q === "1"; }
+  var hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
+  if (S.desde && hoy >= S.desde && hoy < S.hasta) on = true;
+  S.on = on;
+  if (on) document.documentElement.classList.add("xmas");
+})();
+

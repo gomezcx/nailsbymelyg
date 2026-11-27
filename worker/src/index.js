@@ -371,7 +371,7 @@ async function book(env, b, ctx) {
 // en el salón se cobra desde Square, que descuenta y no deja pasarse.
 // El diseño (colores, mensaje, nombres) viaja en el enlace de la tarjeta.
 
-const THEMES = ["burdeos", "rosa", "nude", "noche"];
+const THEMES = ["burdeos", "rosa", "nude", "noche", "navidad", "fiestas", "pino", "nieve", "lazo"];
 
 async function giftPurchase(env, b) {
   const clean = (s, n) => String(s || "").trim().slice(0, n);

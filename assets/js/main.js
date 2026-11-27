@@ -458,4 +458,6 @@
       bar.classList.remove("show"); setTimeout(function () { bar.remove(); }, 500);
     });
   })();
+
 })();
+

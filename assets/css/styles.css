@@ -1270,3 +1270,135 @@ html { overflow-x: clip; }
 .rules-list li:nth-child(2) { background: #F6E3E5; }
 .rules-actions { display: grid; gap: 12px; justify-items: center; }
 .rules-actions .btn { width: 100%; min-height: 56px; }
+
+/* ============ Temporada navideña (solo con html.xmas) ============ */
+.xmas { --gold: #D4B06A; --gold-2: #B8904A; --deep: #4A1622; }
+.xmas-bar { display: block; position: relative; z-index: 101; padding: 9px 16px; text-align: center; text-decoration: none; font-size: 13px; letter-spacing: .03em; color: #F6EBD3; background: #3A0F19; border-bottom: 1px solid rgba(212,176,106,.45); }
+.xmas-bar b { color: var(--gold); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; font-size: 11px; }
+.xmas-bar-go { display: inline-block; margin-left: 6px; padding: 2px 10px; border: 1px solid rgba(212,176,106,.7); border-radius: 99px; color: #fff; font-size: 12px; transition: background .3s; }
+.xmas-bar:hover .xmas-bar-go { background: rgba(212,176,106,.25); }
+
+/* bloques en burdeos de fiesta */
+.xmas-wine { position: relative; background: radial-gradient(120% 90% at 80% 10%, #8A3245 0%, #662E3A 38%, #4A1622 75%, #3A0F19 100%); overflow: hidden; }
+.xmas-wine .eyebrow { color: var(--gold); }
+.xmas-wine .eyebrow::before { background: var(--gold); }
+.xmas-wine h1, .xmas-wine h2 { color: #FBF3EA; }
+.xmas-wine h1 em, .xmas-wine h2 em { color: var(--gold); }
+.xmas-wine .lead { color: #EBD9D6; }
+.xmas .hero.xmas-wine .hero-meta, .xmas .hero.xmas-wine .hero-meta strong, .xmas .hero.xmas-wine .link-arrow { color: #F3E4DF; }
+.xmas .hero.xmas-wine .stars svg { fill: var(--gold); }
+.xmas .hero.xmas-wine .btn:not(.btn--ghost) { background: var(--gold); border-color: var(--gold); color: #3A0F19; }
+.xmas .hero.xmas-wine .btn:not(.btn--ghost)::before { background: #F1D79E; }
+.xmas .hero.xmas-wine .hero-gift { background: rgba(255,248,240,.08); border-color: rgba(212,176,106,.6); color: #FBF3EA; }
+.xmas .hero.xmas-wine .hero-gift-txt small { color: #E6CFCB; }
+.xmas .hero.xmas-wine .m-cue { color: #FBF3EA; border-color: rgba(212,176,106,.6); }
+.xmas .hero.xmas-wine .m-cue svg { color: var(--gold); }
+.xmas .hero.xmas-wine .hero-photo { box-shadow: 0 0 0 1px rgba(212,176,106,.5), 0 40px 80px -30px rgba(0,0,0,.5); }
+.xmas .hero.xmas-wine .tag { background: #FBF3EA; }
+
+/* estrellas doradas */
+.xmas-spark { position: absolute; width: calc(14px * var(--s, 1)); height: calc(14px * var(--s, 1)); background: var(--gold); pointer-events: none; z-index: 1;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: xmas-twinkle 3s ease-in-out infinite; opacity: .2; }
+@keyframes xmas-twinkle { 0%, 100% { opacity: .15; transform: scale(.6) rotate(0deg); } 50% { opacity: .95; transform: scale(1.1) rotate(45deg); } }
+@media (prefers-reduced-motion: reduce) { .xmas-spark { animation: none; opacity: .6; } }
+
+/* figuras 3D recortadas (PNG transparente), sin marco */
+.xmas-obj { pointer-events: none; user-select: none; display: block; width: 100%; height: auto; }
+.xmas-tile { position: absolute; display: block; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 18px 22px rgba(20,4,8,.45)) drop-shadow(0 2px 3px rgba(20,4,8,.3)); will-change: transform; }
+.xmas-tile::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: -14%; height: 10%; border-radius: 50%; background: radial-gradient(closest-side, rgba(212,176,106,.35), transparent); filter: blur(4px); }
+.xmas-deco { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.hero-media .xmas-tile.o-a { width: 38%; right: -16%; bottom: 4%; }
+.hero-media .xmas-tile.o-b { width: 26%; left: -20%; top: 30%; }
+.hero-media .xmas-tile.o-c { width: 30%; left: -2%; top: -9%; }
+.gc-hero .xmas-tile.o-gc1 { width: 170px; right: 6%; top: 14%; }
+.gc-hero .xmas-tile.o-gc2 { width: 150px; right: 24%; bottom: 10%; }
+.gc-hero .xmas-tile.o-gc3 { width: 120px; right: 3%; bottom: 6%; }
+@media (max-width: 959px) {
+  .hero-media .xmas-tile.o-a { width: 34%; right: -6%; bottom: 6%; }
+  .hero-media .xmas-tile.o-b { width: 24%; left: -6%; top: 36%; }
+  .hero-media .xmas-tile.o-c { width: 26%; left: 2%; top: -6%; }
+  .xmas .gc-hero.xmas-wine { padding-bottom: 150px; }
+  .gc-hero .xmas-tile.o-gc1 { width: 104px; right: 8%; top: auto; bottom: 22px; }
+  .gc-hero .xmas-tile.o-gc2 { display: block; width: 92px; right: auto; left: 8%; bottom: 18px; }
+  .gc-hero .xmas-tile.o-gc3 { display: block; width: 78px; right: 42%; bottom: 30px; }
+}
+.xmas-tile.is-floating { animation: xmas-float 4s ease-in-out infinite; }
+@keyframes xmas-float { 50% { transform: translateY(-10px) rotate(3deg); } }
+
+/* "Diciembre vuela": franja burdeos */
+.xmas-card { position: relative; overflow: hidden; padding: clamp(56px, 9vw, 110px) var(--gutter); background: radial-gradient(100% 120% at 0% 0%, #7A2A3A 0%, #4A1622 60%, #3A0F19 100%); color: #FBF3EA; }
+.xmas-card-in { position: relative; z-index: 2; max-width: 1100px; margin: 0 auto; display: grid; gap: 36px; align-items: center; }
+@media (min-width: 900px) { .xmas-card-in { grid-template-columns: 1fr 1.1fr; gap: 64px; } }
+.xmas-card-art { position: relative; aspect-ratio: 1.15; max-width: 460px; width: 100%; margin: 0 auto; }
+.xmas-card-art .xmas-tile.t1 { width: 58%; left: 2%; top: 10%; }
+.xmas-card-art .xmas-tile.t2 { width: 44%; right: 0; top: -2%; }
+.xmas-card-art .xmas-tile.t3 { width: 40%; right: 14%; bottom: -2%; }
+.xmas-card .eyebrow { color: var(--gold); }
+.xmas-card .eyebrow::before { background: var(--gold); }
+.xmas-card h2 { font-size: clamp(44px, 7vw, 84px); line-height: .95; margin: 8px 0 18px; color: #FBF3EA; }
+.xmas-card h2 em { color: var(--gold); }
+.xmas-count { font-size: clamp(18px, 2vw, 21px); margin: 0 0 20px; color: #F3E4DF; }
+.xmas-count b { color: #fff; font-weight: 600; }
+.xmas-num { display: inline-block; min-width: 1.4em; font-family: var(--serif); font-size: 1.9em; line-height: 1; color: var(--gold); vertical-align: -0.12em; }
+.xmas-weeks { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.xmas-weeks li { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid rgba(212,176,106,.35); background: rgba(255,248,240,.05); font-size: 13px; color: #E6CFCB; }
+.xmas-weeks li b { font-size: 14px; font-weight: 600; color: #fff; }
+.xmas-weeks .is-full { opacity: .55; text-decoration: line-through; text-decoration-thickness: 1px; }
+.xmas-weeks .is-last { border-color: var(--gold); background: rgba(212,176,106,.16); }
+.xmas-weeks .is-last b { color: var(--gold); }
+.xmas-last { font-size: 14px; color: #E6CFCB; margin: 0 0 22px; }
+.xmas-quote { margin: 0 0 26px; }
+.xmas-quote blockquote { margin: 4px 0; font-family: var(--serif); font-style: italic; font-size: 18px; line-height: 1.4; color: #FBF3EA; }
+.xmas-quote figcaption { font-size: 13px; color: #E6CFCB; }
+.xmas-stars { color: var(--gold); letter-spacing: 3px; font-size: 13px; }
+.xmas-card .btn { background: var(--gold); border-color: var(--gold); color: #3A0F19; }
+.xmas-card .btn::before { background: #F1D79E; }
+.xmas-card.is-compact { padding: 22px; margin: 0 0 26px; border-radius: 4px; }
+.xmas-card.is-compact .xmas-card-in { grid-template-columns: 84px 1fr; gap: 18px; }
+.xmas-card.is-compact .xmas-card-art { aspect-ratio: 1; }
+.xmas-card.is-compact .xmas-tile.t1 { width: 100%; left: 0; top: 0; }
+.xmas-card.is-compact .t2, .xmas-card.is-compact .t3, .xmas-card.is-compact .xmas-quote, .xmas-card.is-compact .xmas-weeks, .xmas-card.is-compact .xmas-spark { display: none; }
+.xmas-card.is-compact h2 { font-size: 30px; margin: 0 0 6px; }
+.xmas-card.is-compact .xmas-count { font-size: 15px; margin: 0 0 4px; }
+.xmas-card.is-compact .xmas-num { font-size: 1.4em; }
+.xmas-card.is-compact .xmas-last { margin: 0; }
+
+
+/* gift cards navideñas */
+.gc-xobj { display: none; position: absolute; z-index: 2; filter: drop-shadow(0 8px 10px rgba(60,10,20,.25)); pointer-events: none; }
+.gc-card[data-theme="fiestas"] { --ink: #FBF3EA; --accent: #D4B06A; background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23D4B06A' d='M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z'/%3E%3C/svg%3E") 88% 18% / 6% no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23D4B06A' fill-opacity='.7' d='M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z'/%3E%3C/svg%3E") 70% 72% / 3.2% no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23D4B06A' fill-opacity='.5' d='M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z'/%3E%3C/svg%3E") 56% 12% / 2.4% no-repeat,
+  radial-gradient(120% 140% at 100% 0%, #8A3245 0%, #5A1C29 50%, #3A0F19 100%); }
+.gc-card[data-theme="fiestas"]::before { content: ""; position: absolute; inset: 3.2%; border: 1px solid rgba(212,176,106,.7); border-radius: calc(var(--cw, 640px) * .022); pointer-events: none; z-index: 1; }
+.gc-card[data-theme="pino"] { --ink: #F6EBD3; --accent: #D4B06A; background: radial-gradient(120% 140% at 0% 0%, #3E7559 0%, #1C4031 55%, #0E271D 100%); }
+.gc-card[data-theme="pino"]::before { content: ""; position: absolute; inset: 3.2%; border: 1px solid rgba(212,176,106,.6); border-radius: calc(var(--cw, 640px) * .022); pointer-events: none; z-index: 1; }
+.gc-card[data-theme="nieve"] { --ink: #5A1C29; --accent: #B8904A; background: radial-gradient(130% 120% at 0% 0%, #FFFDF9 0%, #F6EEE4 55%, #E9DCCB 100%); }
+.gc-card[data-theme="nieve"]::before { content: ""; position: absolute; inset: 3.2%; border: 1px solid rgba(184,144,74,.6); border-radius: calc(var(--cw, 640px) * .022); pointer-events: none; z-index: 1; }
+.gc-card[data-theme="nieve"] .gc-xobj { display: block; width: 24%; right: 7%; top: 10%; }
+.gc-card[data-theme="nieve"] .gc-nail { display: none; }
+.gc-card[data-theme="lazo"] { --ink: #5A1C29; --accent: #7A2A3A; background:
+  linear-gradient(90deg, transparent 63%, #FFFFFF 63% 71%, transparent 71%),
+  linear-gradient(180deg, transparent 30%, #FFFFFF 30% 40%, transparent 40%),
+  linear-gradient(135deg, #F6C9D4 0%, #EDA6B8 55%, #D98299 100%); }
+.gc-card[data-theme="lazo"] .gc-xobj { display: block; width: 26%; left: 54%; top: 14%; }
+.gc-card[data-theme="lazo"] .gc-nail { display: none; }
+.xmas-tile > img.xmas-obj { position: static !important; inset: auto !important; width: 100% !important; height: auto !important; max-width: none !important; opacity: 1 !important; transform: none !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; }
+
+/* navidad: fuera la tira de servicios, texto del sello legible */
+.xmas .marquee { display: none; }
+.xmas .hero.xmas-wine .tag { color: var(--wine); }
+/* "fiesta" / "vuela" con brillo dorado que pasa */
+.xmas-wine h1 em, .xmas-card h2 em { background: linear-gradient(100deg, #C9A35C 0%, #C9A35C 40%, #FFF1CC 50%, #C9A35C 60%, #C9A35C 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: xmas-shine 4.5s ease-in-out infinite; padding-right: .08em; }
+@keyframes xmas-shine { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
+/* brillo en los botones dorados */
+.xmas .hero.xmas-wine .btn:not(.btn--ghost), .xmas-card .btn { position: relative; overflow: hidden; }
+.xmas .hero.xmas-wine .btn:not(.btn--ghost)::after, .xmas-card .btn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-20deg); animation: xmas-btn 3.8s ease-in-out infinite 1.5s; pointer-events: none; }
+@keyframes xmas-btn { 0% { left: -60%; } 35%, 100% { left: 130%; } }
+/* polvo dorado que cae */
+.xmas-dust { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.xmas-dust i { position: absolute; top: -10px; width: var(--d, 4px); height: var(--d, 4px); border-radius: 50%; background: radial-gradient(circle, #FFF1CC 0%, #D4B06A 55%, transparent 70%); opacity: 0; animation: xmas-fall var(--t, 9s) linear infinite; animation-delay: var(--dl, 0s); }
+@keyframes xmas-fall { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: .9; } 50% { transform: translate(var(--x, 20px), 50vh); } 90% { opacity: .7; } 100% { transform: translate(calc(var(--x, 20px) * -1), 105vh); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .xmas-dust, .xmas-wine h1 em, .xmas-card h2 em, .xmas .btn::after { animation: none !important; } .xmas-dust { display: none; } }

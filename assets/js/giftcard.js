@@ -30,6 +30,14 @@
     { id: "nude", es: "Nude", en: "Nude", sw: "linear-gradient(135deg,#F4E8E0,#C4A694)", dark: false },
     { id: "noche", es: "Noche", en: "Night", sw: "linear-gradient(135deg,#3A3440,#16121A)", dark: true }
   ];
+  var XMAS = !!(window.MELY_SEASON && window.MELY_SEASON.on);
+  var XTHEMES = [
+    { id: "fiestas", es: "Burdeos y oro", en: "Bordeaux & gold", sw: "linear-gradient(135deg,#7A2A3A,#3A0F19)", dark: true },
+    { id: "pino", es: "Pino", en: "Pine", sw: "linear-gradient(135deg,#2F5E47,#0E271D)", dark: true },
+    { id: "nieve", es: "Nieve", en: "Snow", sw: "linear-gradient(135deg,#FBF7F1,#E3D3C2)", dark: false },
+    { id: "lazo", es: "Lazo rosa", en: "Pink bow", sw: "linear-gradient(90deg,#EDA6B8 42%,#FFF 42% 58%,#EDA6B8 58%)", dark: false }
+  ];
+  if (XMAS) THEMES.unshift.apply(THEMES, XTHEMES);
   var POLISH = [
     { c: "#E0B6B9", es: "Rosa empolvado", en: "Dusty rose" },
     { c: "#662E3A", es: "Burdeos", en: "Bordeaux" },
@@ -47,12 +55,22 @@
     ["Feliz Día de las Madres.", "Happy Mother’s Day."],
     ["Porque sí. Disfrútalo.", "Just because. Enjoy it."]
   ];
+  if (XMAS) IDEAS.unshift(
+    ["Feliz Navidad. Te lo mereces.", "Merry Christmas. You deserve it."],
+    ["Para que empieces el año con unas uñas perfectas.", "Start the new year with perfect nails."],
+    ["De parte de Santa, con mucho cariño.", "From Santa, with love."]
+  );
 
   var STORE = "mely-giftcard";
   var S = { mode: "amount", amount: 75, custom: "", service: "mani-gel", theme: "burdeos", polish: 0, to: "", from: "", msg: "", via: "whatsapp", contact: "", direct: false, buyerEmail: "" };
   var issued = null; // { gan, link, emailSent } cuando Square ya creó la tarjeta
   var linked = null; // { gan, balance }: gift card de Square comprada fuera de la web (salón, página de Square)
   try { var saved = JSON.parse(localStorage.getItem(STORE) || "null"); if (saved) for (var k in S) if (k in saved) S[k] = saved[k]; } catch (e) {}
+  if (S.theme === "navidad") S.theme = "fiestas";
+  if (XMAS && !params.get("c") && !/^(fiestas|pino|nieve|lazo)$/.test(S.theme)) S.theme = "fiestas"; // en temporada arranca con el diseño navideño
+  if (!XMAS && /^(fiestas|pino|nieve|lazo)$/.test(S.theme) && !params.get("c")) S.theme = "burdeos";
+  // quien abre una tarjeta navideña fuera de temporada la sigue viendo con su diseño
+  if (!XMAS && params.get("c")) THEMES.push.apply(THEMES, XTHEMES);
   function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
 
   // código único y estable para esta tarjeta (cambia al diseñar otra)
@@ -362,7 +380,7 @@
     var W = 1600, H = 1000, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var x = cv.getContext("2d");
     var g = x.createLinearGradient(0, 0, W, H);
-    var stops = { burdeos: ["#8A4453", "#662E3A", "#4E222C"], rosa: ["#F6E1E2", "#E7C2C5", "#C98E96"], nude: ["#F7EEE8", "#E3CDBF", "#C4A694"], noche: ["#403A47", "#2A2430", "#16121A"] }[th.id];
+    var stops = { burdeos: ["#8A4453", "#662E3A", "#4E222C"], rosa: ["#F6E1E2", "#E7C2C5", "#C98E96"], nude: ["#F7EEE8", "#E3CDBF", "#C4A694"], noche: ["#403A47", "#2A2430", "#16121A"], fiestas: ["#7A2A3A", "#5A1C29", "#3A0F19"], pino: ["#2F5E47", "#1C4031", "#0E271D"], nieve: ["#FBF7F1", "#F1E7DC", "#E3D3C2"], lazo: ["#F6C9D4", "#EDA6B8", "#D98299"], navidad: ["#7A2A3A", "#5A1C29", "#3A0F19"] }[th.id] || ["#8A4453", "#662E3A", "#4E222C"];
     g.addColorStop(0, stops[0]); g.addColorStop(.55, stops[1]); g.addColorStop(1, stops[2]);
     x.fillStyle = g; x.beginPath(); x.roundRect ? x.roundRect(0, 0, W, H, 56) : x.rect(0, 0, W, H); x.fill();
     var ink = th.dark ? "#F3ECE8" : "#4E222C", accent = th.dark ? "#E0B6B9" : "#662E3A";

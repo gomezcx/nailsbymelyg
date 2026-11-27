@@ -24,6 +24,12 @@
     { id: "cacao", c: "#3A2521", es: "Cacao", en: "Cocoa" },
     { id: "negro", c: "#1B1517", es: "Negro", en: "Black" }
   ];
+  if (window.MELY_SEASON && window.MELY_SEASON.on) COLORS.unshift(
+    { id: "vino", c: "#5E1220", es: "Rojo vino", en: "Wine red" },
+    { id: "pino", c: "#1F4A3A", es: "Verde pino", en: "Pine green" },
+    { id: "nieve", c: "#F7F4EF", es: "Blanco nieve", en: "Snow white" },
+    { id: "dorado", c: "#C9A45C", es: "Dorado", en: "Gold" }
+  );
   var SHAPES = [
     { id: "almond", es: "Almendra", en: "Almond" },
     { id: "oval", es: "Ovalada", en: "Oval" },

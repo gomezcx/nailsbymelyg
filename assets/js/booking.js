@@ -39,7 +39,6 @@
   function totalPrice() { return sum("price"); }
   function names() { return picked().map(function (s) { return s[I.lang][0]; }).join(" + ") + (S.addon && picked().length ? " + " + removal()[I.lang][0] : ""); }
   // preferencia de quién atiende (solo en la web: la cita va a la agenda de Mely con una nota)
-  var PREF = [{ id: "pref:Mely", short: "Mely" }, { id: "pref:Georgina", short: "Georgina" }];
   function isPref(id) { return /^pref:/.test(id || ""); }
   function staffName(id) {
     if (!id) return t("La que esté disponible", "Whoever is available");
@@ -123,8 +122,10 @@
   function renderStaff() {
     var box = $("#staff-box");
     if (!box) return;
-    box.hidden = false;
-    var opts = [{ id: "", short: t("La que esté disponible", "Whoever is available") }].concat(S.team.length >= 2 ? S.team : PREF);
+    // solo sale si en Square hay más de una profesional reservable
+    box.hidden = S.team.length < 2;
+    if (box.hidden) return;
+    var opts = [{ id: "", short: t("La que esté disponible", "Whoever is available") }].concat(S.team);
     $("#staff-list").style.gridTemplateColumns = "repeat(" + opts.length + ", 1fr)";
     $("#staff-list").innerHTML = opts.map(function (m) {
       return '<label><input type="radio" name="staff" value="' + m.id + '"' + (S.staff === m.id ? " checked" : "") + "><span>" + escapeHtml(m.short) + "</span></label>";
@@ -499,7 +500,7 @@
   function renderSummary() {
     var s = picked().length;
     $("#sum-svc").textContent = s ? names() : t("Elige un servicio", "Choose a service");
-    if ($("#sum-with")) $("#sum-with").textContent = slotStaff() || staffName(S.staff);
+    if ($("#sum-with")) $("#sum-with").textContent = slotStaff() || (S.team.length > 1 ? staffName(S.staff) : "Mely");
     $("#sum-price").textContent = s ? "$" + totalPrice() : "—";
     $("#sum-dur").textContent = s ? window.MELY_DUR(totalMin()) : "—";
     $("#sum-date").textContent = S.slot ? fmtDay(S.day, { weekday: "short", day: "numeric", month: "short" }) : "—";

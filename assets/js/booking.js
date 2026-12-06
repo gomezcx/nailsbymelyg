@@ -72,9 +72,16 @@
   }
 
   /* ---------- navegación entre pasos ---------- */
+  var firstGo = true;
   function go(n) {
+    var changed = S.step !== n && !firstGo;
     S.step = n;
-    document.querySelectorAll("[data-step]").forEach(function (el) { el.hidden = +el.dataset.step !== n; });
+    document.querySelectorAll("[data-step]").forEach(function (el) {
+      el.hidden = +el.dataset.step !== n;
+      // la entrada suave solo al cambiar de paso, nunca al cargar
+      el.classList.remove("is-entering");
+      if (changed && !el.hidden) { void el.offsetWidth; el.classList.add("is-entering"); }
+    });
     document.querySelectorAll("[data-stepper]").forEach(function (li) {
       var k = +li.dataset.stepper;
       li.className = k < n ? "done" : k === n ? "current" : "";
@@ -82,38 +89,31 @@
     });
     showAlert("");
     var h = document.querySelector('[data-step="' + n + '"] h1');
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    if (h) h.focus({ preventScroll: true });
+    if (!firstGo) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (h) h.focus({ preventScroll: true });
+    }
+    firstGo = false;
     if (n === 2) enterStep2();
     if (n === 3) enterStep3();
     if (n === 4) { // la uña de la confirmación se pinta de burdeos
       var nb = document.querySelector(".nail-big");
-      if (nb && nb._nail) setTimeout(function () { nb._nail.paint("#662E3A"); }, 350);
+      if (nb && nb._nail) setTimeout(function () { nb._nail.paint("#54202E"); }, 350);
     }
     renderSummary();
   }
   document.querySelectorAll("[data-go]").forEach(function (b) { b.addEventListener("click", function () { go(+b.dataset.go); }); });
 
   /* ---------- 1 · servicios ---------- */
+  // La lista viene escrita en el HTML en español (tools/prerender.js, misma
+  // plantilla que aquí). Solo se vuelve a pintar si cambia el idioma.
+  var svcLang = $("#svc-list").children.length ? I.lang : null;
   function renderServices() {
     var root = $("#svc-list");
-    root.innerHTML = "";
-    D.groups.forEach(function (g) {
-      var list = D.services.filter(function (s) { return s.group === g.id && !s.addon; });
-      if (!list.length) return;
-      var fs = document.createElement("fieldset");
-      fs.className = "svc-group"; fs.style.cssText = "border:0;padding:0;margin:0 0 36px";
-      fs.innerHTML = '<legend class="sr-only">' + g[I.lang] + "</legend><h2 aria-hidden=\"true\">" + g[I.lang] + '</h2><div class="svc-options"></div>';
-      var box = fs.querySelector(".svc-options");
-      list.forEach(function (s) {
-        var tx = s[I.lang];
-        var lab = document.createElement("label");
-        lab.className = "svc";
-        lab.innerHTML = '<input type="checkbox" name="svc" value="' + s.id + '"' + (S.svcIds.indexOf(s.id) > -1 ? " checked" : "") + ">" +
-          "<b>" + tx[0] + '</b><span class="p">$' + s.price + '</span><span class="d">' + window.MELY_DUR(s.min) + " · " + tx[1] + "</span>";
-        box.appendChild(lab);
-      });
-      root.appendChild(fs);
+    if (svcLang !== I.lang) { root.innerHTML = window.MELY_TPL.bookingServices(D, I.lang); svcLang = I.lang; }
+    root.querySelectorAll('input[name="svc"]').forEach(function (inp) {
+      var on = S.svcIds.indexOf(inp.value) > -1;
+      if (inp.checked !== on) inp.checked = on;
     });
     $("#to-2").disabled = !S.svcIds.length;
     renderStaff();
@@ -341,7 +341,7 @@
       var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s);
     }).then(function () {
       var payments = window.Square.payments(C.squareAppId, C.squareLocationId);
-      return payments.card({ style: { input: { color: "#662E3A", fontSize: "16px" }, ".input-container": { borderColor: "#D9C3C0", borderRadius: "2px" }, ".input-container.is-focus": { borderColor: "#662E3A" } } });
+      return payments.card({ style: { input: { color: "#292321", fontSize: "16px" }, ".input-container": { borderColor: "#D9C3C0", borderRadius: "2px" }, ".input-container.is-focus": { borderColor: "#662E3A" } } });
     }).then(function (card) { S.card = card; return card.attach("#card-container"); })
       .catch(function (e) { console.error(e); cardReady = null; showAlert(t("No se pudo cargar el formulario de tarjeta. Recarga la página.", "The card form couldn't load. Please reload the page.")); });
   }
@@ -428,31 +428,36 @@
     $("#t-when").textContent = T.when;
     $("#t-what").textContent = T.what;
   }
+  function fontsReady() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all(["500 40px 'Cormorant Garamond'", "italic 500 40px 'Cormorant Garamond'", "400 20px 'DM Sans'", "500 20px 'DM Sans'", "400 20px 'DM Mono'"]
+      .map(function (f) { return document.fonts.load(f); })).catch(function () {});
+  }
   function escapeHtml(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function ticketPng() {
     var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var x = cv.getContext("2d"), gr = x.createLinearGradient(0, 0, W, H);
-    gr.addColorStop(0, "#8A4453"); gr.addColorStop(.55, "#662E3A"); gr.addColorStop(1, "#4E222C");
+    gr.addColorStop(0, "#66283A"); gr.addColorStop(.55, "#54202E"); gr.addColorStop(1, "#401720");
     x.fillStyle = gr; x.fillRect(0, 0, W, H);
     return new Promise(function (res) {
-      var logo = new Image(); logo.onload = logo.onerror = function () { res(logo); }; logo.src = "assets/img/logo-light.png";
+      var logo = new Image(); logo.onload = logo.onerror = function () { res(logo); }; logo.src = "/assets/img/logo-light.png";
     }).then(function (logo) {
-      return (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { return logo; });
+      return (fontsReady()).then(function () { return logo; });
     }).then(function (logo) {
       var P = 96;
       if (logo.naturalWidth) x.drawImage(logo, P, P, 320, 163);
-      x.fillStyle = "#E0B6B9"; x.font = "500 30px Jost, sans-serif"; x.textAlign = "right";
+      x.fillStyle = "#D8C6AE"; x.font = "500 30px 'DM Sans', sans-serif"; x.textAlign = "right";
       x.fillText(t("T U   C I T A", "Y O U R   A P P O I N T M E N T"), W - P, P + 50); x.textAlign = "left";
-      x.fillStyle = "#F3ECE8"; x.font = "italic 400 104px 'Playfair Display', Georgia, serif";
+      x.fillStyle = "#F5F0E9"; x.font = "italic 500 104px 'Cormorant Garamond', Georgia, serif";
       var y = wrapText(x, T.hi, P, 470, W - 2 * P, 116, 3);
-      x.font = "400 38px Jost, sans-serif"; x.globalAlpha = .9;
+      x.font = "400 38px 'DM Sans', sans-serif"; x.globalAlpha = .9;
       y = wrapText(x, T.msg, P, y + 40, W - 2 * P, 54, 4); x.globalAlpha = 1;
       [[t("CUÁNDO", "WHEN"), T.when], [t("QUÉ", "WHAT"), T.what], [t("DÓNDE", "WHERE"), "2727 N Mason Rd, Suite 301 · Katy, TX"]].forEach(function (row) {
-        y += 44; x.fillStyle = "rgba(243,236,232,.25)"; x.fillRect(P, y, W - 2 * P, 2); y += 58;
-        x.fillStyle = "#E0B6B9"; x.font = "500 26px Jost, sans-serif"; x.fillText(row[0], P, y);
-        x.fillStyle = "#F3ECE8"; x.font = "500 36px Jost, sans-serif"; y = wrapText(x, row[1], P + 220, y, W - 2 * P - 220, 46, 2) - 46;
+        y += 44; x.fillStyle = "rgba(245,240,233,.22)"; x.fillRect(P, y, W - 2 * P, 2); y += 58;
+        x.fillStyle = "#D8C6AE"; x.font = "500 26px 'DM Sans', sans-serif"; x.fillText(row[0], P, y);
+        x.fillStyle = "#F5F0E9"; x.font = "500 36px 'DM Sans', sans-serif"; y = wrapText(x, row[1], P + 220, y, W - 2 * P - 220, 46, 2) - 46;
       });
-      x.fillStyle = "#F3ECE8"; x.font = "italic 400 60px 'Playfair Display', Georgia, serif"; x.textAlign = "right";
+      x.fillStyle = "#F5F0E9"; x.font = "italic 500 60px 'Cormorant Garamond', Georgia, serif"; x.textAlign = "right";
       x.fillText("— Mely", W - P, H - P); x.textAlign = "left";
       return cv;
     });

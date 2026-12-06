@@ -4,3 +4,7 @@ exclude:
   - README.md
   - "*.md"
   - _config.yml
+  - tools
+  - node_modules
+  - package.json
+  - package-lock.json

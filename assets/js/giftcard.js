@@ -25,27 +25,27 @@
 
   var AMOUNTS = [50, 75, 100, 150];
   var THEMES = [
-    { id: "burdeos", es: "Burdeos", en: "Bordeaux", sw: "linear-gradient(135deg,#8A4453,#4E222C)", dark: true },
-    { id: "rosa", es: "Rosa", en: "Pink", sw: "linear-gradient(135deg,#F3D6D8,#C98E96)", dark: false },
-    { id: "nude", es: "Nude", en: "Nude", sw: "linear-gradient(135deg,#F4E8E0,#C4A694)", dark: false },
-    { id: "noche", es: "Noche", en: "Night", sw: "linear-gradient(135deg,#3A3440,#16121A)", dark: true }
+    { id: "burdeos", es: "Vinotinto", en: "Wine", sw: "linear-gradient(140deg,#6A2A3A,#3E1620)", dark: true },
+    { id: "rosa", es: "Rosa", en: "Pink", sw: "linear-gradient(140deg,#F4E6E2,#CFA4A6)", dark: false },
+    { id: "nude", es: "Nude", en: "Nude", sw: "linear-gradient(140deg,#F7F1EA,#D8C6AE)", dark: false },
+    { id: "noche", es: "Noche", en: "Night", sw: "linear-gradient(140deg,#3B3331,#1A1615)", dark: true }
   ];
   var XMAS = !!(window.MELY_SEASON && window.MELY_SEASON.on);
   var XTHEMES = [
-    { id: "fiestas", es: "Burdeos y oro", en: "Bordeaux & gold", sw: "linear-gradient(135deg,#7A2A3A,#3A0F19)", dark: true },
-    { id: "pino", es: "Pino", en: "Pine", sw: "linear-gradient(135deg,#2F5E47,#0E271D)", dark: true },
-    { id: "nieve", es: "Nieve", en: "Snow", sw: "linear-gradient(135deg,#FBF7F1,#E3D3C2)", dark: false },
-    { id: "lazo", es: "Lazo rosa", en: "Pink bow", sw: "linear-gradient(90deg,#EDA6B8 42%,#FFF 42% 58%,#EDA6B8 58%)", dark: false }
+    { id: "fiestas", es: "Vinotinto y oro", en: "Wine & gold", sw: "linear-gradient(140deg,#7A2C3E,#3D1621)", dark: true },
+    { id: "pino", es: "Pino", en: "Pine", sw: "linear-gradient(140deg,#3A6A53,#10281E)", dark: true },
+    { id: "nieve", es: "Nieve", en: "Snow", sw: "linear-gradient(140deg,#FFFDF9,#E9DCCB)", dark: false },
+    { id: "lazo", es: "Lazo rosa", en: "Pink bow", sw: "linear-gradient(90deg,#E0B6BD 42%,#FBF8F4 42% 58%,#E0B6BD 58%)", dark: false }
   ];
   if (XMAS) THEMES.unshift.apply(THEMES, XTHEMES);
   var POLISH = [
     { c: "#E0B6B9", es: "Rosa empolvado", en: "Dusty rose" },
-    { c: "#662E3A", es: "Burdeos", en: "Bordeaux" },
+    { c: "#662E3A", es: "Vinotinto", en: "Wine" },
     { c: "#9E1B2E", es: "Rojo cereza", en: "Cherry red" },
     { c: "#F3EBDD", es: "Marfil", en: "Ivory" },
     { c: "#D8B39E", es: "Nude", en: "Nude" },
-    { c: "#1F3B4D", es: "Petróleo", en: "Petrol blue" },
-    { c: "#6E6B4C", es: "Oliva", en: "Olive" },
+    { c: "#1F3B4D", es: "Azul petróleo", en: "Petrol blue" },
+    { c: "#6E6B4C", es: "Verde oliva", en: "Olive green" },
     { c: "#C9C3BF", es: "Cromado", en: "Chrome", finish: "chrome" }
   ];
   var IDEAS = [
@@ -143,7 +143,7 @@
   function preview(animate) {
     var th = THEMES.filter(function (x) { return x.id === S.theme; })[0] || THEMES[0];
     card.setAttribute("data-theme", th.id);
-    $("[data-gc-logo]").src = th.dark ? "assets/img/logo-light.png" : "assets/img/logo-wine.png";
+    $("[data-gc-logo]").src = th.dark ? "/assets/img/logo-light.png" : "/assets/img/logo-wine.png";
     var to = S.to.trim() || t("Alguien especial", "Someone special");
     $("[data-gc-to]").textContent = to;
     $("[data-gc-mono]").textContent = (S.to.trim() || "M").charAt(0).toUpperCase();
@@ -254,7 +254,7 @@
     sqReady = new Promise(function (res, rej) {
       var sc = document.createElement("script"); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
     }).then(function () {
-      return window.Square.payments(C.squareAppId, C.squareLocationId).card({ style: { input: { color: "#662E3A", fontSize: "16px" }, ".input-container": { borderColor: "#D9C3C0", borderRadius: "2px" }, ".input-container.is-focus": { borderColor: "#662E3A" } } });
+      return window.Square.payments(C.squareAppId, C.squareLocationId).card({ style: { input: { color: "#292321", fontSize: "16px" }, ".input-container": { borderColor: "#D9C3C0", borderRadius: "2px" }, ".input-container.is-focus": { borderColor: "#662E3A" } } });
     }).then(function (c) { sqCard = c; return c.attach("#gc-card-container"); })
       .catch(function (e) { console.error(e); sqReady = null; alertMsg(t("No se pudo cargar el formulario de pago. Recarga la página.", "The payment form couldn't load. Please reload the page.")); });
     return sqReady;
@@ -375,35 +375,40 @@
     lines.push(line);
     lines.slice(0, 3).forEach(function (l, i) { ctx.fillText(l, x, y + i * lh); });
   }
+  function fontsReady() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all(["500 40px 'Cormorant Garamond'", "italic 500 40px 'Cormorant Garamond'", "400 20px 'DM Sans'", "500 20px 'DM Sans'", "400 20px 'DM Mono'"]
+      .map(function (f) { return document.fonts.load(f); })).catch(function () {});
+  }
   function download() {
     var th = THEMES.filter(function (x) { return x.id === S.theme; })[0];
     var W = 1600, H = 1000, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var x = cv.getContext("2d");
     var g = x.createLinearGradient(0, 0, W, H);
-    var stops = { burdeos: ["#8A4453", "#662E3A", "#4E222C"], rosa: ["#F6E1E2", "#E7C2C5", "#C98E96"], nude: ["#F7EEE8", "#E3CDBF", "#C4A694"], noche: ["#403A47", "#2A2430", "#16121A"], fiestas: ["#7A2A3A", "#5A1C29", "#3A0F19"], pino: ["#2F5E47", "#1C4031", "#0E271D"], nieve: ["#FBF7F1", "#F1E7DC", "#E3D3C2"], lazo: ["#F6C9D4", "#EDA6B8", "#D98299"], navidad: ["#7A2A3A", "#5A1C29", "#3A0F19"] }[th.id] || ["#8A4453", "#662E3A", "#4E222C"];
+    var stops = { burdeos: ["#6A2A3A", "#54202E", "#3E1620"], rosa: ["#F4E6E2", "#E6C9C6", "#CFA4A6"], nude: ["#F7F1EA", "#EADDCB", "#D8C6AE"], noche: ["#3B3331", "#292321", "#1A1615"], fiestas: ["#7A2C3E", "#4E1C29", "#3D1621"], pino: ["#3A6A53", "#1C3F31", "#10281E"], nieve: ["#FFFDF9", "#F5EEE5", "#E9DCCB"], lazo: ["#EED3D6", "#E0B6BD", "#CC93A0"], navidad: ["#7A2C3E", "#4E1C29", "#3D1621"] }[th.id] || ["#6A2A3A", "#54202E", "#3E1620"];
     g.addColorStop(0, stops[0]); g.addColorStop(.55, stops[1]); g.addColorStop(1, stops[2]);
     x.fillStyle = g; x.beginPath(); x.roundRect ? x.roundRect(0, 0, W, H, 56) : x.rect(0, 0, W, H); x.fill();
-    var ink = th.dark ? "#F3ECE8" : "#4E222C", accent = th.dark ? "#E0B6B9" : "#662E3A";
-    Promise.all([loadImg(th.dark ? "assets/img/logo-light.png" : "assets/img/logo-wine.png"), nailImage(), document.fonts ? document.fonts.ready : null]).then(function (r) {
+    var ink = th.dark ? "#F5F0E9" : "#54202E", accent = th.dark ? "#D8C6AE" : "#8C3445";
+    Promise.all([loadImg(th.dark ? "/assets/img/logo-light.png" : "/assets/img/logo-wine.png"), nailImage(), fontsReady()]).then(function (r) {
       var logo = r[0], nimg = r[1];
       // inicial gigante de fondo
-      x.save(); x.globalAlpha = th.dark ? .09 : .12; x.fillStyle = ink; x.font = "italic 400 900px 'Playfair Display', Georgia, serif";
+      x.save(); x.globalAlpha = th.dark ? .09 : .12; x.fillStyle = ink; x.font = "italic 500 900px 'Cormorant Garamond', Georgia, serif";
       x.fillText((S.to.trim() || "M").charAt(0).toUpperCase(), 820, 900); x.restore();
       if (logo) x.drawImage(logo, 90, 80, 360, 183);
-      x.fillStyle = accent; x.font = "500 30px Jost, sans-serif"; x.fillText("G I F T   C A R D", 1180, 130);
-      x.fillStyle = ink; x.font = "500 28px Jost, sans-serif"; x.globalAlpha = .75; x.fillText(t("PARA", "FOR"), 96, 420); x.globalAlpha = 1;
-      x.font = "italic 400 96px 'Playfair Display', Georgia, serif"; x.fillText(S.to.trim() || t("Alguien especial", "Someone special"), 90, 520);
-      x.font = "400 40px Jost, sans-serif"; x.globalAlpha = .9;
+      x.fillStyle = accent; x.font = "500 30px 'DM Sans', sans-serif"; x.fillText("G I F T   C A R D", 1180, 130);
+      x.fillStyle = ink; x.font = "500 28px 'DM Sans', sans-serif"; x.globalAlpha = .75; x.fillText(t("PARA", "FOR"), 96, 420); x.globalAlpha = 1;
+      x.font = "italic 500 96px 'Cormorant Garamond', Georgia, serif"; x.fillText(S.to.trim() || t("Alguien especial", "Someone special"), 90, 520);
+      x.font = "400 40px 'DM Sans', sans-serif"; x.globalAlpha = .9;
       wrap(x, S.msg.trim() || t("Para que te consientas.", "Go pamper yourself."), 96, 600, 900, 54); x.globalAlpha = 1;
-      x.font = S.mode === "service" ? "500 64px 'Playfair Display', Georgia, serif" : "500 170px 'Playfair Display', Georgia, serif";
+      x.font = S.mode === "service" ? "500 64px 'Cormorant Garamond', Georgia, serif" : "500 170px 'Cormorant Garamond', Georgia, serif";
       x.fillText(S.mode === "service" ? svc()[I.lang][0] : "$" + value(), 90, 900);
-      x.font = "500 30px Jost, sans-serif"; x.textAlign = "right";
+      x.font = "500 30px 'DM Sans', sans-serif"; x.textAlign = "right";
       x.fillText(t("De ", "From ") + (S.from.trim() || "—"), 1510, 850);
-      x.fillStyle = accent; x.font = "500 26px monospace"; x.fillText(issued ? fmtGan(issued.gan) : t("Pedido ", "Order ") + code, 1510, 900); x.textAlign = "left";
+      x.fillStyle = accent; x.font = "400 26px 'DM Mono', monospace"; x.fillText(issued ? fmtGan(issued.gan) : t("Pedido ", "Order ") + code, 1510, 900); x.textAlign = "left";
       if (!issued) { // sin tarjeta de Square todavía: que nadie la tome por válida
         x.save(); x.translate(W / 2, H / 2); x.rotate(-.18); x.textAlign = "center";
         x.fillStyle = "rgba(255,255,255,.72)"; x.fillRect(-620, -62, 1240, 124);
-        x.fillStyle = "#662E3A"; x.font = "500 44px Jost, sans-serif";
+        x.fillStyle = "#54202E"; x.font = "500 44px 'DM Sans', sans-serif";
         x.fillText(t("PENDIENTE DE ACTIVACIÓN", "PENDING ACTIVATION"), 0, 16); x.restore();
       }
       if (nimg) { x.save(); x.translate(1330, 360); x.rotate(.3); x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 40; x.shadowOffsetY = 20; x.drawImage(nimg, -112, -246, 224, 492); x.restore(); }

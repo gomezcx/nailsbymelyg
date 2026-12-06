@@ -4,23 +4,19 @@
    ============================================================ */
 (function () {
   "use strict";
-  var C = window.MELY_CONFIG, D = window.MELY_DATA, EN = window.MELY_EN || {};
+  var C = window.MELY_CONFIG, D = window.MELY_DATA;
   var doc = document.documentElement;
   doc.classList.remove("no-js");
   doc.classList.add("js");
 
   /* ---------- Idioma ---------- */
-  var original = new WeakMap(), originalAttrs = new WeakMap();
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
-  function initialLang() {
-    var q = new URLSearchParams(location.search).get("lang");
-    if (q === "es" || q === "en") return q;
-    var s = read("mely-lang");
-    if (s === "es" || s === "en") return s;
-    return deviceLang();
-  }
+  // Cada idioma tiene sus propias páginas ya escritas: /…html en español y
+  // /en/…html en inglés. Cambiar de idioma es ir a la otra página; aquí no
+  // se reescribe ningún texto después de cargar.
+  var pageLang = doc.lang === "en" ? "en" : "es";
   // idioma del dispositivo: el primero de su lista que sea español o inglés
   function deviceLang() {
     var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
@@ -30,42 +26,28 @@
     }
     return "en";
   }
-  var autoLang = !new URLSearchParams(location.search).get("lang") && !read("mely-lang");
+  function langUrl(lang) {
+    var p = location.pathname.replace(/^\/en(\/|$)/, "/");
+    if (lang === "en") p = "/en" + p;
+    return p + location.search + location.hash;
+  }
+  var autoLang = !read("mely-lang") && deviceLang() !== pageLang;
 
   var I18N = {
-    lang: initialLang(),
+    lang: pageLang,
     t: function (es, en) { return I18N.lang === "en" ? en : es; },
+    url: langUrl,
     set: function (lang) {
-      I18N.lang = lang;
-      doc.lang = lang;
       store("mely-lang", lang);
-      document.querySelectorAll("[data-i18n]").forEach(function (el) {
-        if (!original.has(el)) original.set(el, el.innerHTML);
-        var key = el.getAttribute("data-i18n");
-        el.innerHTML = lang === "en" && EN[key] != null ? EN[key] : original.get(el);
-      });
-      document.querySelectorAll("[data-i18n-attr]").forEach(function (el) {
-        el.getAttribute("data-i18n-attr").split(";").forEach(function (pair) {
-          var p = pair.split(":"), attr = p[0], key = p[1];
-          var saved = originalAttrs.get(el) || {};
-          if (!(attr in saved)) { saved[attr] = el.getAttribute(attr) || ""; originalAttrs.set(el, saved); }
-          el.setAttribute(attr, lang === "en" && EN[key] != null ? EN[key] : saved[attr]);
-        });
-      });
-      if (EN["meta.title." + document.body.dataset.page] && lang === "en") document.title = EN["meta.title." + document.body.dataset.page];
-      else if (document.body.dataset.titleEs) document.title = document.body.dataset.titleEs;
-      document.querySelectorAll("[data-lang]").forEach(function (b) {
-        b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
-      });
-      document.dispatchEvent(new CustomEvent("langchange", { detail: lang }));
+      if (lang !== pageLang) location.href = langUrl(lang);
     }
   };
   window.MELY_I18N = I18N;
-  document.body.dataset.titleEs = document.title;
 
+  // los enlaces de idioma recuerdan la elección (la página nueva ya viene escrita)
   document.addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-lang]");
-    if (b) { I18N.set(b.dataset.lang); hideHint(); }
+    var a = e.target.closest("a[data-lang]");
+    if (a) store("mely-lang", a.dataset.lang);
   });
 
   /* ---------- Menú de teléfono ---------- */
@@ -139,56 +121,35 @@
     var p = h.split(":"), hh = +p[0], mm = p[1], h12 = hh % 12 || 12;
     return h12 + (mm !== "00" ? ":" + mm : "") + (hh < 12 ? " a. m." : " p. m.");
   }
+  function todayIdx() {
+    return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(new Intl.DateTimeFormat("en-US", { timeZone: C.timezone, weekday: "short" }).format(new Date()));
+  }
   function renderHours() {
-    var list = document.querySelectorAll("[data-hours]");
-    if (!list.length) return;
-    var namesEs = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
-    var namesEn = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    var today = Number(new Intl.DateTimeFormat("en-US", { timeZone: C.timezone, weekday: "short" }).format(new Date()).replace(/Sun|Mon|Tue|Wed|Thu|Fri|Sat/, function (m) { return { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[m]; }));
-    var order = [1, 2, 3, 4, 5, 6, 0];
-    list.forEach(function (ul) {
-      ul.innerHTML = "";
-      order.forEach(function (d) {
-        var h = D.hours[d], li = document.createElement("li");
-        if (d === today) { li.className = "today"; li.setAttribute("aria-current", "date"); }
-        var f = I18N.lang === "en" ? fmtHour : fmtHourEs;
-        li.innerHTML = "<span>" + (I18N.lang === "en" ? namesEn : namesEs)[d] + "</span><span>" +
-          (h ? f(h[0]) + " – " + f(h[1]) : I18N.t("Cerrado", "Closed")) + "</span>";
-        ul.appendChild(li);
-      });
+    var today = todayIdx();
+    document.querySelectorAll("[data-hours]").forEach(function (ul) {
+      var html = window.MELY_TPL.hours(D, I18N.lang, today);
+      if (ul.innerHTML !== html) ul.innerHTML = html; // mismas filas: no cambia la altura
     });
   }
 
   /* ---------- Menú de servicios (servicios.html) ---------- */
-  function money(n) { return "$" + n; }
+  var money = window.MELY_TPL.money, dur = window.MELY_TPL.dur;
   window.MELY_MONEY = money;
-  function dur(min) {
-    var h = Math.floor(min / 60), m = min % 60;
-    return (h ? h + " h" : "") + (h && m ? " " : "") + (m ? m + " min" : "");
-  }
   window.MELY_DUR = dur;
+  // El menú viene escrito en el HTML en español (tools/prerender.js): solo
+  // se vuelve a pintar si cambia el idioma.
+  var menuLang = document.getElementById("menu") && document.getElementById("menu").children.length ? I18N.lang : null;
   function renderMenu() {
     var root = document.getElementById("menu");
-    if (!root) return;
-    root.innerHTML = "";
-    D.groups.forEach(function (g) {
-      var sec = document.createElement("section");
-      sec.className = "menu-group reveal in";
-      sec.setAttribute("aria-labelledby", "g-" + g.id);
-      var items = D.services.filter(function (s) { return s.group === g.id; }).map(function (s) {
-        var tx = s[I18N.lang];
-        return '<li class="menu-item"><div><h3>' + tx[0] + '</h3><p class="meta">' + tx[1] + " · " + dur(s.min) +
-          '</p></div><span class="price">' + money(s.price) + '</span>' +
-          (s.addon ? "" : '<a href="reservar.html?servicio=' + s.id + '">' + I18N.t("Reservar", "Book") + "</a>") + "</li>";
-      }).join("");
-      sec.innerHTML = '<h2 id="g-' + g.id + '">' + g[I18N.lang] + '</h2><ul class="menu-list">' + items + "</ul>";
-      root.appendChild(sec);
-    });
+    if (!root || menuLang === I18N.lang) return;
+    menuLang = I18N.lang;
+    root.innerHTML = window.MELY_TPL.menu(D, I18N.lang);
+    watchTabs();
   }
 
   /* ---------- Revelado al hacer scroll ---------- */
   function reveal() {
-    var els = document.querySelectorAll(".reveal:not(.in)");
+    var els = document.querySelectorAll(".reveal:not(.in), [data-clip]:not(.in)");
     if (!("IntersectionObserver" in window)) { els.forEach(function (el) { el.classList.add("in"); }); return; }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
@@ -229,7 +190,7 @@
         break;
       }
     }
-    els.forEach(function (el) { el.innerHTML = html; el.classList.toggle("open", open); });
+    els.forEach(function (el) { if (el.innerHTML !== html) el.innerHTML = html; el.classList.toggle("open", open); });
   }
   setInterval(renderStatus, 60000);
 
@@ -295,6 +256,7 @@
   }
   carousel(document.querySelector("[data-carousel]"), document.querySelector("[data-carousel-prev]"), document.querySelector("[data-carousel-next]"), document.querySelector("[data-carousel-bar]"));
   window.MELY_CAROUSEL = carousel;
+  carousel(document.querySelector("[data-looks-track]"), document.querySelector("[data-looks-prev]"), document.querySelector("[data-looks-next]"), document.querySelector("[data-looks-bar]"));
 
   /* ---------- FAQ con apertura suave ---------- */
   document.querySelectorAll(".faq details").forEach(function (d) {
@@ -318,20 +280,30 @@
   });
 
   /* ---------- Pestañas del menú de servicios ---------- */
+  var tabsIo = null;
   function menuTabs() {
     var tabs = document.querySelector("[data-menu-tabs]");
     if (!tabs) return;
-    tabs.innerHTML = D.groups.map(function (g) { return '<a href="#g-' + g.id + '" data-tab="' + g.id + '">' + g[I18N.lang] + "</a>"; }).join("");
+    tabs.querySelectorAll("a[data-tab]").forEach(function (a) {
+      var g = D.groups.filter(function (x) { return x.id === a.dataset.tab; })[0];
+      if (g && a.textContent !== g[I18N.lang]) a.textContent = g[I18N.lang];
+    });
+    if (!tabs.children.length) tabs.innerHTML = window.MELY_TPL.menuTabs(D, I18N.lang);
+    if (!tabsIo) watchTabs();
+  }
+  function watchTabs() {
+    var tabs = document.querySelector("[data-menu-tabs]");
+    if (!tabs || !("IntersectionObserver" in window)) return;
     var links = tabs.querySelectorAll("a");
-    if (!("IntersectionObserver" in window)) return;
-    var io = new IntersectionObserver(function (entries) {
+    if (tabsIo) tabsIo.disconnect();
+    tabsIo = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
         var id = en.target.getAttribute("aria-labelledby").slice(2);
         links.forEach(function (l) { l.classList.toggle("active", l.dataset.tab === id); });
       });
     }, { rootMargin: "-40% 0px -55% 0px" });
-    document.querySelectorAll(".menu-group").forEach(function (g) { io.observe(g); });
+    document.querySelectorAll(".menu-group").forEach(function (g) { tabsIo.observe(g); });
   }
 
   /* ---------- Ficha del look (portada) ---------- */
@@ -349,8 +321,8 @@
       es: ["Mirarte las manos y sonreír", "Un degradado suave, natural y elegante. De esos que combinan con todo y te duran impecables.", [["Técnica", "Manicura rusa + gel"], ["Forma", "Cuadrada suave"], ["Diseño", "Baby boomer"], ["Tonos", "Ballet · Blanco"]]],
       en: ["Look at your hands and smile", "A soft, natural and elegant fade. The kind that goes with everything and stays flawless.", [["Technique", "Russian manicure + gel"], ["Shape", "Soft square"], ["Design", "Baby boomer"], ["Shades", "Ballet · White"]]] },
     5: { img: ["look-cacao"], svc: "mani-gel",
-      es: ["Burdeos profundo", "Un tono profundo y atemporal, con el brillo del gel y la cutícula perfecta de la técnica rusa.", [["Técnica", "Manicura rusa + gel"], ["Forma", "Ovalada corta"], ["Tono", "Burdeos"]]],
-      en: ["Deep bordeaux", "A deep, timeless shade with gel shine and the perfect cuticle of the Russian technique.", [["Technique", "Russian manicure + gel"], ["Shape", "Short oval"], ["Shade", "Bordeaux"]]] }
+      es: ["Vinotinto profundo", "Un tono profundo y atemporal, con el brillo del gel y la cutícula perfecta de la técnica rusa.", [["Técnica", "Manicura rusa + gel"], ["Forma", "Ovalada corta"], ["Tono", "Vinotinto"]]],
+      en: ["Deep wine", "A deep, timeless shade with gel shine and the perfect cuticle of the Russian technique.", [["Technique", "Russian manicure + gel"], ["Shape", "Short oval"], ["Shade", "Wine"]]] }
   };
   var dlg = document.getElementById("look-dialog");
   if (dlg) {
@@ -360,7 +332,7 @@
       if (!b) return;
       var L = LOOKS[b.getAttribute("data-look")], tx = L[I18N.lang];
       q("[data-dlg-pics]").innerHTML = L.img.map(function (n) {
-        return '<picture><source srcset="assets/img/' + n + '.webp" type="image/webp"><img src="assets/img/' + n + '.jpg" alt=""></picture>';
+        return '<picture><source srcset="/assets/img/' + n + '.webp" type="image/webp"><img src="/assets/img/' + n + '.jpg" alt=""></picture>';
       }).join("");
       q("[data-dlg-pics]").style.gridTemplateColumns = L.img.length > 1 ? "1fr 1fr" : "1fr";
       q("[data-dlg-num]").textContent = I18N.t("Ficha del look · ", "Look card · ") + "0" + b.getAttribute("data-look");
@@ -382,22 +354,24 @@
   // La web ya se abre en el idioma del dispositivo; este aviso deja cambiarlo con un toque.
   var hint = null;
   function hideHint() {
-    try { localStorage.setItem("mely-lang", I18N.lang); } catch (e) {}
+    store("mely-lang", pageLang);
     if (hint) { hint.classList.remove("show"); setTimeout(function () { if (hint) hint.remove(); hint = null; }, 500); }
   }
   // dentro de otra página (iframe, vista previa): sin avisos flotantes
   var embedded = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   if (autoLang && !embedded) {
+    // el aviso va en el idioma del dispositivo, que es el que la persona lee
+    var other = pageLang === "es" ? "en" : "es";
     hint = document.createElement("div");
     hint.className = "lang-hint";
+    hint.lang = other;
     hint.setAttribute("role", "region");
     hint.setAttribute("aria-label", "Idioma / Language");
-    var other = I18N.lang === "es" ? "en" : "es";
-    hint.innerHTML = '<span>' + (I18N.lang === "es" ? "Estás viendo la web en <b>español</b>" : "You’re viewing the site in <b>English</b>") + "</span>" +
-      '<button type="button" data-lang="' + other + '">' + (other === "en" ? "View in English" : "Ver en español") + "</button>" +
-      '<button type="button" class="x" data-hint-close aria-label="' + (I18N.lang === "es" ? "Cerrar" : "Close") + '">×</button>';
+    hint.innerHTML = "<span>" + (other === "en" ? "This page is in <b>Spanish</b>" : "Esta página está en <b>inglés</b>") + "</span>" +
+      '<a href="' + langUrl(other) + '" hreflang="' + other + '" data-lang="' + other + '">' + (other === "en" ? "View in English" : "Ver en español") + "</a>" +
+      '<button type="button" class="x" data-hint-close aria-label="' + (other === "en" ? "Close" : "Cerrar") + '">×</button>';
     document.body.appendChild(hint);
-    setTimeout(function () { if (hint) hint.classList.add("show"); }, 2600);
+    setTimeout(function () { if (hint) hint.classList.add("show"); }, 1800);
     setTimeout(function () { if (hint && !hint.matches(":hover, :focus-within")) hideHint(); }, 14000);
     hint.querySelector("[data-hint-close]").addEventListener("click", hideHint);
   }
@@ -431,8 +405,7 @@
     ["pointerdown", "touchstart", "keydown"].forEach(function (ev) { addEventListener(ev, retry, { passive: true }); });
   }
 
-  document.addEventListener("langchange", function () { refreshWa(); renderHours(); renderMenu(); renderStatus(); menuTabs(); });
-  I18N.set(I18N.lang);
+  refreshWa(); renderHours(); renderMenu(); renderStatus(); menuTabs();
   reveal();
 
 
@@ -445,7 +418,7 @@
     var bar = document.createElement("div");
     bar.className = "cookie-note"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Cookies");
     bar.innerHTML = "<p>" + I18N.t("Esta web no usa cookies de publicidad: solo guarda lo necesario para funcionar (tu idioma y tus diseños).", "This site doesn’t use advertising cookies: it only stores what it needs to work (your language and designs).") +
-      ' <a href="privacidad.html">' + I18N.t("Más info", "Learn more") + "</a></p><button type=\"button\">" + I18N.t("Entendido", "Got it") + "</button>";
+      ' <a href="privacidad.html">' + I18N.t("Cómo trato tus datos", "How I handle your data") + "</a></p><button type=\"button\">" + I18N.t("Entendido", "Got it") + "</button>";
     document.body.appendChild(bar);
     // no se monta sobre el aviso de idioma: espera a que se cierre
     var tries = 0;
@@ -470,7 +443,7 @@
   })();
 
   /* si la animación no arranca, la foto de portada no se queda tapada */
-  setTimeout(function () { if (!doc.classList.contains("has-gsap")) document.querySelectorAll(".hero-cover").forEach(function (c) { c.remove(); }); }, 4200);
+  setTimeout(function () { if (!doc.classList.contains("has-gsap")) document.querySelectorAll(".hero-cover").forEach(function (c) { c.remove(); }); }, 3000);
 
 })();
 

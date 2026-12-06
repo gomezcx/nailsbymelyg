@@ -13,14 +13,14 @@
 
   // Tonos de la carta de Mely (nombres del portfolio)
   var COLORS = [
-    { id: "burdeos", c: "#662E3A", es: "Burdeos Mely", en: "Mely Bordeaux" },
+    { id: "burdeos", c: "#662E3A", es: "Vinotinto", en: "Wine" },
     { id: "cereza", c: "#9E1B2E", es: "Rojo cereza", en: "Cherry red" },
     { id: "rosa", c: "#D9A7A8", es: "Rosa empolvado", en: "Dusty rose" },
-    { id: "ballet", c: "#F1D4D1", es: "Ballet", en: "Ballet" },
+    { id: "ballet", c: "#F1D4D1", es: "Rosa ballet", en: "Ballet pink" },
     { id: "nude", c: "#D8B39E", es: "Nude", en: "Nude" },
     { id: "marfil", c: "#F3EBDD", es: "Marfil", en: "Ivory" },
-    { id: "oliva", c: "#6E6B4C", es: "Oliva", en: "Olive" },
-    { id: "petroleo", c: "#1F3B4D", es: "Petróleo", en: "Petrol blue" },
+    { id: "oliva", c: "#6E6B4C", es: "Verde oliva", en: "Olive green" },
+    { id: "petroleo", c: "#1F3B4D", es: "Azul petróleo", en: "Petrol blue" },
     { id: "cacao", c: "#3A2521", es: "Cacao", en: "Cocoa" },
     { id: "negro", c: "#1B1517", es: "Negro", en: "Black" }
   ];

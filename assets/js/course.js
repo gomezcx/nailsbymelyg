@@ -17,12 +17,9 @@
   var API = (C.apiBase || "").replace(/\/$/, "");
   var TZ = C.timezone || "America/Chicago";
 
-  var COURSES = {
-    russian: { days: 2, es: ["Manicura rusa desde cero", "2 días · técnica completa con torno, preparación y esmaltado"], en: ["Russian manicure from scratch", "2 days · full e-file technique, prep and polish"] },
-    gelx: { days: 1, es: ["Gel‑X", "1 día · aplicación, forma y retirada correcta"], en: ["Gel‑X", "1 day · application, shaping and safe removal"] }
-  };
-  var PRICES = (window.MELY_DATA && window.MELY_DATA.courses) || {};
-  function priceOf(k) { return (PRICES[k] && PRICES[k].price) || 550; }
+  var T = window.MELY_TPL, D = window.MELY_DATA;
+  var COURSES = T.COURSES;
+  function priceOf(k) { return T.coursePrice(D, k); }
   var S = { course: COURSES[params.get("curso")] ? params.get("curso") : "russian", days: null, sel: [], busy: false };
   var card = null, cardReady = null;
 
@@ -39,22 +36,16 @@
   }
 
   /* ---------- 1 · curso ---------- */
+  // El paso 1 viene escrito en el HTML (tools/prerender.js, misma plantilla):
+  // solo se vuelve a pintar si cambia el idioma o el curso de la URL.
+  function setHtml(el, html) { if (el.innerHTML !== html) el.innerHTML = html; }
   function renderCourses() {
-    $("#cb-courses").innerHTML = Object.keys(COURSES).map(function (k) {
-      var c = COURSES[k][I.lang];
-      return '<label class="svc"><input type="radio" name="course" value="' + k + '"' + (S.course === k ? " checked" : "") + "><b>" + c[0] + '</b><span class="p">$' + priceOf(k) + '</span><span class="d">' + c[1] + "</span></label>";
-    }).join("");
+    setHtml($("#cb-courses"), T.courses(D, I.lang, S.course));
     hoursText();
     payText();
   }
   function need() { return COURSES[S.course].days; }
-  function hoursText() {
-    var n = need(), left = n - S.sel.length;
-    $("#cb-hours").innerHTML = t("Horario de clase: de 9:00 a. m. a 5:00 p. m. (hora de Texas). Estos son los días que tengo libres completos. ", "Class hours: 9:00 a.m. to 5:00 p.m. (Texas time). These are the days I have fully free. ") +
-      "<b>" + (n > 1
-        ? (left > 0 ? t("Elige " + left + (left === 1 ? " día más." : " días, los que tú quieras."), "Choose " + left + (left === 1 ? " more day." : " days, whichever you like.")) : t("¡Listo! Ya elegiste tus 2 días.", "Done! You chose your 2 days."))
-        : (left > 0 ? t("Elige tu día.", "Choose your day.") : t("¡Listo! Ya elegiste tu día.", "Done! You chose your day."))) + "</b>";
-  }
+  function hoursText() { setHtml($("#cb-hours"), T.courseHours(I.lang, need(), need() - S.sel.length)); }
   $("#cb-courses").addEventListener("change", function (e) { if (e.target.name === "course") { S.course = e.target.value; S.sel = []; loadDays(); hoursText(); payText(); } });
 
   /* ---------- 2 · fecha: la alumna elige sus días ---------- */
@@ -68,7 +59,7 @@
   }
   function loadDays() {
     var box = $("#cb-dates");
-    box.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+    setHtml(box, '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>');
     var p = DEMO ? demoDays() : API ? post("/course/availability", { course: S.course }) : Promise.reject(new Error("no api"));
     var mine = S.course;
     p.then(function (r) {
@@ -108,11 +99,10 @@
 
   /* ---------- 3 · datos + pago ---------- */
   function payText() {
-    var PRICE = priceOf(S.course), half = PRICE / 2;
-    $("#cb-pay").innerHTML = "<p><b>" + t("Hoy pagas $", "Today you pay $") + half + "</b> " + t("(50 %) para apartar tu fecha.", "(50 %) to hold your date.") + "</p>" +
-      "<p>" + t("Los otros $", "The other $") + half + t(" se cobran solos a la misma tarjeta al terminar el curso.", " are charged automatically to the same card when the course ends.") + "</p>" +
-      (picked() ? '<p class="cb-pick">' + COURSES[S.course][I.lang][0] + " · " + datesLabel(picked().map(function (x) { return x.start; }), true) + "</p>" : "");
-    $("#cb-submit span").textContent = t("Pagar $", "Pay $") + half + t(" e inscribirme", " and enroll");
+    var half = priceOf(S.course) / 2, pk = picked();
+    setHtml($("#cb-pay"), T.coursePay(I.lang, priceOf(S.course), pk ? COURSES[S.course][I.lang][0] + " · " + datesLabel(pk.map(function (x) { return x.start; }), true) : ""));
+    var sub = $("#cb-submit span"), txt = t("Pagar $", "Pay $") + half + t(" e inscribirme", " and enroll");
+    if (sub.textContent !== txt) sub.textContent = txt;
   }
   function initCard() {
     if (cardReady || DEMO || !C.squareAppId || !C.squareLocationId) {
@@ -187,5 +177,5 @@
   if (DEMO) $("#cb-demo").hidden = false;
   renderCourses();
   loadDays();
-  document.addEventListener("langchange", function () { renderCourses(); if (S.days) loadDays(); });
+  document.addEventListener("langchange", function () { renderCourses(); if (S.days && S.days.length >= need()) renderDays(); });
 })();

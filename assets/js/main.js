@@ -459,5 +459,18 @@
     });
   })();
 
+  /* ---------- carátulas de vídeo: solo cuando se acercan a la pantalla ---------- */
+  (function () {
+    var vids = [].slice.call(document.querySelectorAll("video[data-poster]"));
+    if (!vids.length) return;
+    function set(v) { var s = v.getAttribute("data-poster"); v.removeAttribute("data-poster"); v.poster = s; v.style.backgroundImage = "url('" + s + "')"; }
+    if (!("IntersectionObserver" in window)) { vids.forEach(set); return; }
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { set(e.target); io.unobserve(e.target); } }); }, { rootMargin: "800px 0px" });
+    vids.forEach(function (v) { io.observe(v); });
+  })();
+
+  /* si la animación no arranca, la foto de portada no se queda tapada */
+  setTimeout(function () { if (!doc.classList.contains("has-gsap")) document.querySelectorAll(".hero-cover").forEach(function (c) { c.remove(); }); }, 4200);
+
 })();
 

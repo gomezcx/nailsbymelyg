@@ -62,7 +62,7 @@
   function splitLines(el, vars) {
     vars = vars || {};
     if (!Split) return g.from(el, Object.assign({ y: 40, autoAlpha: 0, duration: 1.1, ease: E }, vars, { stagger: 0 }));
-    var sp = Split.create(el, { type: "lines", mask: "lines", linesClass: "split-line" });
+    var sp = Split.create(el, { type: "lines", mask: "lines", linesClass: "split-line", aria: "none" });
     var first = sp.lines[0];
     return g.from(sp.lines, Object.assign({ yPercent: 110, duration: 1.25, ease: E, stagger: .09 }, vars, {
       // al terminar se devuelve el texto original (se reajusta solo y no choca con el cambio de idioma)
@@ -81,7 +81,9 @@
     tl.from("[data-hero-fade]", { y: 34, autoAlpha: 0, duration: 1.2, ease: E, stagger: .1 }, .35);
     var photo = document.querySelector("[data-hero-photo]");
     if (photo) {
-      tl.fromTo(photo, { clipPath: "inset(100% 0% 0% 0% round 999px 999px 2px 2px)" }, { clipPath: "inset(0% 0% 0% 0% round 999px 999px 2px 2px)", duration: 1.6, ease: "expo.inOut" }, 0);
+      // la foto está pintada desde el principio (cuenta como imagen principal) y una tapa la descubre de abajo arriba
+      var cover = photo.querySelector(".hero-cover");
+      if (cover) tl.fromTo(cover, { scaleY: 1 }, { scaleY: 0, duration: 1.6, ease: "expo.inOut" }, 0);
       tl.from(photo.querySelector("img"), { scale: 1.35, duration: 2, ease: E }, .2);
     }
     tl.from("[data-hero-tag]", { x: -40, autoAlpha: 0, duration: 1.1, ease: E }, 1);
@@ -142,8 +144,8 @@
     // frase grande: palabras que se encienden con el scroll
     document.querySelectorAll("[data-statement]").forEach(function (el) {
       if (!Split) return;
-      var sp = Split.create(el, { type: "words", wordsClass: "word" });
-      g.fromTo(sp.words, { opacity: .12, y: 20 }, { opacity: 1, y: 0, stagger: .12, ease: "none", scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 45%", scrub: true } });
+      var sp = Split.create(el, { type: "words", wordsClass: "word", aria: "none" });
+      g.fromTo(sp.words, { opacity: .5, y: 20 }, { opacity: 1, y: 0, stagger: .12, ease: "none", scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 45%", scrub: true } });
     });
     ST.refresh();
   });

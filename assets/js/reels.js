@@ -74,7 +74,6 @@
     play();
   }
   // la portada queda de fondo por si el vídeo aún no tiene imagen
-  cards.forEach(function (c, i) { var v = vid(i); v.style.backgroundImage = "url('" + v.poster + "')"; });
   cards.forEach(function (c, i) {
     vid(i).addEventListener("ended", function () { if (i === active) go(active + 1); });
     c.addEventListener("click", function () { if (i !== active) go(i); else setPaused(!paused); });

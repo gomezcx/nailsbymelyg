@@ -1,3 +1,7 @@
+/* Fuentes propias (latin), sin depender de Google Fonts */
+@font-face { font-family: "Jost"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/jost.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/playfair.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 400 500; font-display: swap; src: url("../fonts/playfair-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 /* ============================================================
    Nails by MelyG — estilos
    Línea visual del portfolio: burdeos, rosa empolvado, nude y
@@ -268,7 +272,7 @@ p { margin: 0 0 1em; }
 .loader .count { font-family: var(--serif); font-style: italic; font-size: 15px; letter-spacing: .1em; color: var(--rose); font-variant-numeric: tabular-nums; }
 
 /* mientras arranca el motion no se ve la portada a medias */
-.motion-wait [data-hero-title], .motion-wait [data-hero-fade], .motion-wait [data-hero-photo],
+.motion-wait [data-hero-title], .motion-wait [data-hero-fade],
 .motion-wait [data-hero-tag], .motion-wait .float-nail, .motion-wait .page-hero h1 { visibility: hidden; }
 .is-entering .curtain { clip-path: inset(0 0 0 0); }
 
@@ -322,6 +326,9 @@ p { margin: 0 0 1em; }
 .hero-media { position: relative; justify-self: center; width: min(100%, 460px); }
 .hero-photo { position: relative; overflow: hidden; border-radius: var(--arch); aspect-ratio: 11 / 16; background: var(--rose-soft); }
 .hero-photo img { width: 100%; height: 115%; object-fit: cover; object-position: center 12%; will-change: transform; }
+.hero-cover { position: absolute; inset: 0; z-index: 1; background: var(--rose-soft); transform-origin: 50% 0; pointer-events: none; }
+.no-js .hero-cover, .no-gsap .hero-cover { display: none; }
+.xmas .hero-cover { background: #7A2A3A; }
 .hero-media .tag {
   position: absolute; left: -14px; bottom: 44px; z-index: 2;
   background: var(--paper-2); padding: 16px 22px;
@@ -379,7 +386,7 @@ p { margin: 0 0 1em; }
 .technique-list li::before { counter-increment: t; content: "0" counter(t); font-family: var(--serif); font-style: italic; font-size: 30px; line-height: 1; color: var(--rose); grid-row: span 2; }
 .technique-list h3 { font-size: clamp(26px, 3vw, 36px); }
 .technique-list p { margin: 0; color: var(--on-wine-soft); max-width: 30em; }
-.has-gsap .technique-list li { opacity: .3; }
+.has-gsap .technique-list li { opacity: .72; }
 .has-gsap .technique-list li.active { opacity: 1; }
 .technique-line { position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: rgba(243,236,232,.15); display: none; }
 .technique-line i { position: absolute; inset: 0; background: var(--rose); transform: scaleY(var(--p, 0)); transform-origin: top; }
@@ -748,7 +755,7 @@ p { margin: 0 0 1em; }
 .svc input { position: absolute; opacity: 0; pointer-events: none; }
 .svc b { font-family: var(--serif); font-weight: 500; font-size: 19px; line-height: 1.25; }
 .svc .p { font-weight: 500; }
-.svc .d { font-size: 14px; color: var(--wine-soft); grid-column: 1 / -1; }
+.svc .d { font-size: 14px; color: #6F4652; grid-column: 1 / -1; }
 .svc:has(input:checked) { border-color: var(--wine); background: var(--rose-soft); box-shadow: inset 0 0 0 1px var(--wine); }
 .svc:has(input:focus-visible) { outline: 2px solid var(--wine); outline-offset: 2px; }
 

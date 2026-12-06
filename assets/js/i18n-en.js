@@ -26,7 +26,7 @@ window.MELY_EN = {
   "home.rating": "5.0 on Google",
   "home.where": "2727 N Mason Rd · Katy, TX",
   "home.years": "years perfecting<br>and teaching the Russian technique",
-  "img.hero": "Mely, Russian manicure specialist, in her studio",
+  "img.hero": "Mely, Russian manicure specialist, showing her nails",
   "img.about": "Mely holding her nail drill in the studio",
 
   "tech.eyebrow": "The Russian technique",

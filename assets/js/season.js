@@ -140,7 +140,7 @@
   if (page === "home") where = $(".marquee") || $(".hero");
   if (where) where.parentNode.insertBefore(card, where.nextSibling);
   var bk = $(".booking .stepper");
-  if (bk) { card.classList.add("is-compact"); bk.parentNode.insertBefore(card, bk.nextSibling); }
+  if (bk) { card.classList.add("is-compact"); card.querySelectorAll("img").forEach(function (i) { i.loading = "eager"; }); bk.parentNode.insertBefore(card, bk.nextSibling); }
   if (card.parentNode) $("a.btn", card).hidden = !!bk; // en la reserva ya estás reservando
   if (card.parentNode) card.querySelectorAll(".xmas-tile").forEach(function (el) { floaters.push(el); });
   sparks(card, 8); dust(card, 26);

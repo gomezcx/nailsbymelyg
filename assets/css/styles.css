@@ -272,8 +272,9 @@ p { margin: 0 0 1em; }
 .loader .count { font-family: var(--serif); font-style: italic; font-size: 15px; letter-spacing: .1em; color: var(--rose); font-variant-numeric: tabular-nums; }
 
 /* mientras arranca el motion no se ve la portada a medias */
-.motion-wait [data-hero-title], .motion-wait [data-hero-fade],
-.motion-wait [data-hero-tag], .motion-wait .float-nail, .motion-wait .page-hero h1 { visibility: hidden; }
+.motion-wait [data-hero-fade], .motion-wait [data-hero-tag], .motion-wait .float-nail { visibility: hidden; }
+/* los titulares se pintan desde el principio (casi transparentes) para que el navegador los cuente como contenido principal */
+.motion-wait [data-hero-title], .motion-wait .page-hero h1 { opacity: .01; }
 .is-entering .curtain { clip-path: inset(0 0 0 0); }
 
 /* cortina entre páginas */

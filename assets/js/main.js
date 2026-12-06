@@ -152,12 +152,19 @@
     var els = document.querySelectorAll(".reveal:not(.in), [data-clip]:not(.in)");
     if (!("IntersectionObserver" in window)) { els.forEach(function (el) { el.classList.add("in"); }); return; }
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        // un [data-clip] recortado al 100 % nunca "se ve" para Chrome: se vigila su contenedor
+        (e.target._clip || e.target).classList.add("in");
+        io.unobserve(e.target);
+      });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
     els.forEach(function (el) {
       var sib = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
       if (!el.style.getPropertyValue("--i")) el.style.setProperty("--i", Math.min(sib, 4));
-      io.observe(el);
+      var target = el;
+      if (el.hasAttribute("data-clip") && el.parentElement) { target = el.parentElement; target._clip = el; }
+      io.observe(target);
     });
   }
 

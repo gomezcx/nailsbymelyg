@@ -1281,9 +1281,14 @@ html { overflow-x: clip; }
 
 /* ============ Temporada navideña (solo con html.xmas) ============ */
 .xmas { --gold: #D4B06A; --gold-2: #B8904A; --deep: #4A1622; }
-.xmas-bar { display: block; position: relative; z-index: 101; padding: 9px 16px; text-align: center; text-decoration: none; font-size: 13px; letter-spacing: .03em; color: #F6EBD3; background: #3A0F19; border-bottom: 1px solid rgba(212,176,106,.45); }
+.xmas { --xbar: 64px; }
+@media (min-width: 700px) { .xmas { --xbar: 44px; } }
+.xmas body { padding-top: var(--xbar); }
+.xmas-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 101; height: var(--xbar); overflow: hidden; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; align-items: center; gap: 4px 6px; padding: 0 16px; text-align: center; text-decoration: none; font-size: 13px; letter-spacing: .03em; color: #F6EBD3; background: #3A0F19; border-bottom: 1px solid rgba(212,176,106,.45); }
+.xmas-bar .xb-msg { white-space: nowrap; }
+@media (max-width: 699px) { .xmas-bar b, .xmas-bar .xb-sep { display: none; } .xmas-bar .xb-msg { flex-basis: 100%; } }
 .xmas-bar b { color: var(--gold); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; font-size: 11px; }
-.xmas-bar-go { display: inline-block; margin-left: 6px; padding: 2px 10px; border: 1px solid rgba(212,176,106,.7); border-radius: 99px; color: #fff; font-size: 12px; transition: background .3s; }
+.xmas-bar-go { display: inline-block; margin-left: 4px; padding: 2px 10px; border: 1px solid rgba(212,176,106,.7); border-radius: 99px; color: #fff; font-size: 12px; transition: background .3s; }
 .xmas-bar:hover .xmas-bar-go { background: rgba(212,176,106,.25); }
 
 /* bloques en burdeos de fiesta */
@@ -1363,7 +1368,7 @@ html { overflow-x: clip; }
 .xmas-card .btn { background: var(--gold); border-color: var(--gold); color: #3A0F19; }
 .xmas-card .btn::before { background: #F1D79E; }
 .xmas-card.is-compact { padding: 22px; margin: 0 0 26px; border-radius: 4px; }
-.xmas-card.is-compact .xmas-card-in { grid-template-columns: 84px 1fr; gap: 18px; }
+.xmas-card.is-compact .xmas-card-in { grid-template-columns: 1fr; gap: 0; }
 .xmas-card.is-compact .xmas-card-art { aspect-ratio: 1; }
 .xmas-card.is-compact .xmas-tile.t1 { width: 100%; left: 0; top: 0; }
 .xmas-card.is-compact .t2, .xmas-card.is-compact .t3, .xmas-card.is-compact .xmas-quote, .xmas-card.is-compact .xmas-weeks, .xmas-card.is-compact .xmas-spark { display: none; }

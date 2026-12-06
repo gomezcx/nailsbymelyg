@@ -47,9 +47,9 @@
     ["nude-melocoton", "nude", "Nude melocotón", "Peach nude"]
   ];
   var base = "assets/img/galeria/";
-  function pic(p, small, deco) {
+  function pic(p, small, deco, first) {
     var n = base + p[0] + (small ? "-s" : "");
-    return '<picture><source srcset="' + n + '.webp" type="image/webp"><img src="' + n + '.jpg" alt="' + (deco ? "" : name(p)) + '" loading="lazy" decoding="async"></picture>';
+    return '<picture><source srcset="' + n + '.webp" type="image/webp"><img src="' + n + '.jpg" alt="' + (deco ? "" : name(p)) + '"' + (first ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"></picture>';
   }
   function name(p) { return I.lang === "en" ? p[3] : p[2]; }
 
@@ -138,7 +138,7 @@
   function renderGrid(animate) {
     view = PICS.filter(function (p) { return current === "all" || p[1] === current; });
     grid.innerHTML = view.map(function (p, i) {
-      return '<button type="button" class="g-item" id="' + p[0] + '" data-i="' + i + '" data-cursor="' + t("Ver", "View") + '">' + pic(p, false, true) +
+      return '<button type="button" class="g-item" id="' + p[0] + '" data-i="' + i + '" data-cursor="' + t("Ver", "View") + '">' + pic(p, false, true, i < 2) +
         '<span class="g-cap"><small>' + ("0" + (i + 1)).slice(-2) + "</small>" + name(p) + "</span></button>";
     }).join("");
     lastCols = cols();

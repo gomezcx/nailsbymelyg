@@ -59,17 +59,18 @@
   function paintBar() {
     if (!bar) return;
     var n = agenda && agenda.total;
-    bar.innerHTML = "<b>" + t("Temporada de fiestas", "Holiday season") + "</b> · " +
+    bar.innerHTML = "<b>" + t("Temporada de fiestas", "Holiday season") + '</b><span class="xb-sep"> · </span><span class="xb-msg">' +
       (n != null ? t("Quedan " + n + " citas libres antes de Navidad", n + " appointments left before Christmas")
                  : t("Reserva tus uñas para Navidad", "Book your nails for Christmas")) +
-      ' <span class="xmas-bar-go">' + t("Ver horas", "See times") + " &rarr;</span>";
+      '</span><span class="xmas-bar-go">' + t("Ver horas", "See times") + " &rarr;</span>";
   }
   paintBar();
 
   /* ---------- objetos 3D flotando ---------- */
+  var SIZE = {"corazon":[218,190],"regalo":[193,215],"arbol":[184,247],"regalo2":[217,224],"jengibre":[208,238],"corona":[208,204],"caballo":[209,214],"taza":[222,208],"lazo":[200,204],"guantes":[221,134],"baston":[144,243],"gorro":[320,274]};
   function obj(name, cls, w) {
     var i = document.createElement("img");
-    i.src = IMG + name + ".webp"; i.alt = ""; i.decoding = "async"; i.width = w; i.height = w;
+    i.src = IMG + name + ".webp"; i.alt = ""; i.decoding = "async"; var sz = SIZE[name] || [w, w]; i.width = sz[0]; i.height = sz[1];
     i.className = "xmas-obj " + cls; i.setAttribute("aria-hidden", "true");
     return i;
   }
@@ -122,9 +123,9 @@
   card.innerHTML =
     '<div class="xmas-card-in">' +
       '<div class="xmas-card-art" aria-hidden="true">' +
-        '<span class="xmas-tile t1"><img class="xmas-obj" src="' + IMG + 'corona.webp" alt="" width="200" height="200" loading="lazy"></span>' +
-        '<span class="xmas-tile t2"><img class="xmas-obj" src="' + IMG + 'gorro.webp" alt="" width="200" height="200" loading="lazy"></span>' +
-        '<span class="xmas-tile t3"><img class="xmas-obj" src="' + IMG + 'regalo.webp" alt="" width="200" height="200" loading="lazy"></span>' +
+        '<span class="xmas-tile t1"><img class="xmas-obj" src="' + IMG + 'corona.webp" alt="" width="208" height="204" loading="lazy"></span>' +
+        '<span class="xmas-tile t2"><img class="xmas-obj" src="' + IMG + 'gorro.webp" alt="" width="320" height="274" loading="lazy"></span>' +
+        '<span class="xmas-tile t3"><img class="xmas-obj" src="' + IMG + 'regalo.webp" alt="" width="193" height="215" loading="lazy"></span>' +
       '</div>' +
       '<div class="xmas-card-txt">' +
         '<p class="eyebrow" data-x="eyebrow"></p>' +
@@ -140,7 +141,7 @@
   if (page === "home") where = $(".marquee") || $(".hero");
   if (where) where.parentNode.insertBefore(card, where.nextSibling);
   var bk = $(".booking .stepper");
-  if (bk) { card.classList.add("is-compact"); card.querySelectorAll("img").forEach(function (i) { i.loading = "eager"; }); bk.parentNode.insertBefore(card, bk.nextSibling); }
+  if (bk) { card.classList.add("is-compact"); var art = card.querySelector(".xmas-card-art"); if (art) art.remove(); bk.parentNode.insertBefore(card, bk.nextSibling); }
   if (card.parentNode) $("a.btn", card).hidden = !!bk; // en la reserva ya estás reservando
   if (card.parentNode) card.querySelectorAll(".xmas-tile").forEach(function (el) { floaters.push(el); });
   sparks(card, 8); dust(card, 26);
